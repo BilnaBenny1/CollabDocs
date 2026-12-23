@@ -1,0 +1,74 @@
+COLLABDOCS — FULL PAGE-BY-PAGE WALKTHROUGH
+
+This is a recording guide for the implemented pages and flows. It supplements the 3–5 minute narration in Walkthrough-Video-Script.txt. Use sample documents and do not show passwords, private environment files, or real personal content.
+
+1. LOGIN PAGE — /login
+
+What to show:
+- Open the login page and point out the email and password fields and the two seeded demo account emails.
+- Enter the configured credentials for one demo account without showing the password on screen.
+- Select Sign in. On success, the app loads the current user and navigates to the dashboard.
+- Optional: show that invalid credentials display an error, but do not reveal or record any password.
+
+What to explain:
+- Authentication uses a JWT. The browser stores the token and sends it with protected API requests.
+- The accounts are seeded from private environment values. This MVP does not have public registration or password recovery.
+
+2. DASHBOARD PAGE — /
+
+What to show:
+- Start in My documents. Point out the document title, owner, and last-modified date.
+- Type part of a title in Search documents and show the list filtering. Clear the query afterward.
+- Select Shared with me. Explain that this list contains documents another account has shared, with the viewer/editor access shown on each row.
+- Return to My documents and select New document. The app creates an empty document and opens its editor.
+- Use Upload file to choose a sample .txt, .md, .docx, or .pdf file no larger than 2 MiB. A successful import creates a document and opens it. The picker is limited to these types; unsupported extensions and oversized files show an error.
+- To demonstrate deletion, use the trash control on an owned document, confirm the prompt, and show that the row disappears. Only owners can delete.
+- Select Log out. The app clears the saved token and returns to the login page.
+
+What to explain:
+- Search applies to the currently selected list.
+- Create, upload, and delete controls are shown in the owned-documents view. The shared list is for opening documents shared with the current user.
+
+3. DOCUMENT EDITOR PAGE — /documents/{documentId}
+
+Owner workflow:
+- Open a document from My documents and wait for it to load.
+- Change the title, then press Enter or move focus away to save the rename. A blank title is rejected and restored.
+- Type a short sample paragraph. Select some text and try Bold, Italic, Underline, Heading 1 or 2, and the bulleted or numbered list controls.
+- Pause after editing and show the save status changing through the save process to Saved. Content is saved as Tiptap JSON after about 800 ms without further edits.
+- Return to the dashboard, reopen the same document, and confirm the content and formatting persisted.
+- Point out Back to dashboard, Share, the formatting toolbar, and the save-status indicator.
+
+Role differences:
+- An Editor can change content but cannot rename the document or manage sharing.
+- A Viewer sees read-only content and disabled formatting controls; the title is not editable and the Share button is unavailable.
+- Known issue: editor hydration can trigger an unnecessary save attempt when a Viewer opens a document. The API rejects that attempt, and the UI may show Save failed. Do not present this as intended behavior; mention it as a known bug and planned fix.
+
+4. SHARE DIALOG — opened by the owner from the editor
+
+What to show:
+- Select Share. The dialog says sharing is for a registered CollabDocs user.
+- Enter the other seeded user's email, choose Viewer or Editor, and select Share.
+- Show the collaborator list with the person's name, email, and permission.
+- To change permission, submit the same email again with the new role. The existing share is updated instead of duplicated.
+- Select the remove-access control and show that the collaborator disappears from the list.
+- Close the dialog.
+
+What to explain:
+- Only the owner can open and manage document sharing.
+- The backend checks ownership and role permissions; hiding controls in the frontend is not the security boundary.
+
+5. TWO-ACCOUNT SHARING DEMONSTRATION
+
+- Sign in as Bilna, create a sample document, and share it with Anjali as Viewer.
+- Log out and sign in as Anjali. Open Shared with me, locate the document, and open it. Show the Viewer access label and read-only controls; disclose the known initialization-save issue if it appears.
+- Log out, sign in as Bilna, and change Anjali's role by sharing with the same email as Editor.
+- Sign in as Anjali again, open the shared document, make a small edit, and wait for Saved.
+- As Bilna, revoke Anjali's access. When Anjali opens the old document URL again, the backend denies access.
+
+6. TECHNOLOGY, TESTS, AND HONEST CLOSE
+
+- Summarize the architecture: React/Vite frontend, FastAPI API, SQLAlchemy with SQLite, JWT authentication, and Tiptap JSON document content. In Docker, FastAPI is configured to serve the frontend and API on port 7860.
+- Report the latest verified results: 14 backend tests passed and the frontend production build passed. There is no automated frontend/browser test suite. The Docker image and hosted deployment have not been verified.
+- Explain that GitHub Copilot in VS Code and ChatGPT assisted with implementation and debugging; generated suggestions were reviewed and checked with tests/builds.
+- State limitations: no registration, password recovery, real-time co-editing, version history, comments, or export; imported formatting is not retained; scanned PDFs have no OCR. Future work includes fixing Viewer hydration autosave, adding browser tests, and preparing a production database and migrations.

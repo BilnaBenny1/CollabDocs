@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+backend/.env
+backend/.local_jwt_secret
+docker.env
+*.db
+*.sqlite
+*.sqlite3
+node_modules/
+frontend/dist/
+.DS_Store

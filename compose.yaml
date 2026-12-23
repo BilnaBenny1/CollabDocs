@@ -1,0 +1,20 @@
+services:
+  collabdocs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: collabdocs:local
+    restart: unless-stopped
+    ports:
+      - "${COLLABDOCS_PORT:-7860}:7860"
+    environment:
+      APP_ENV: production
+      DATABASE_URL: sqlite:////data/collabdocs.db
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in docker.env}
+      BILNA_DEMO_PASSWORD: ${BILNA_DEMO_PASSWORD:?Set BILNA_DEMO_PASSWORD in docker.env}
+      ANJALI_DEMO_PASSWORD: ${ANJALI_DEMO_PASSWORD:?Set ANJALI_DEMO_PASSWORD in docker.env}
+    volumes:
+      - collabdocs-data:/data
+
+volumes:
+  collabdocs-data:

@@ -1,0 +1,16 @@
+.git
+**/.git
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/node_modules
+**/dist
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/.env
+**/.env.*
+**/.local_jwt_secret
+docker.env
