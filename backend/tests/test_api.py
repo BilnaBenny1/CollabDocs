@@ -104,6 +104,36 @@ def test_login_and_current_user(client):
     assert rejected.status_code == 401
 
 
+@pytest.mark.parametrize(
+    ("role", "email", "other_email"),
+    [
+        ("owner", "bilna@example.com", "anjali@example.com"),
+        ("collaborator", "anjali@example.com", "bilna@example.com"),
+    ],
+)
+def test_demo_login_tickets_authenticate_only_the_selected_account(client, role, email, other_email):
+    ticket_response = client.post("/api/auth/demo-ticket", json={"role": role})
+    assert ticket_response.status_code == 200
+    ticket = ticket_response.json()["ticket"]
+    assert len(ticket) <= 128
+    assert "password" not in ticket_response.json()
+
+    login = client.post("/api/auth/login", json={"email": email, "password": ticket})
+    assert login.status_code == 200
+    current = client.get(
+        "/api/auth/me",
+        headers={"Authorization": f"Bearer {login.json()['access_token']}"},
+    )
+    assert current.status_code == 200
+    assert current.json()["email"] == email
+
+    wrong_account = client.post(
+        "/api/auth/login",
+        json={"email": other_email, "password": ticket},
+    )
+    assert wrong_account.status_code == 401
+
+
 def test_create_retrieve_update_document(client, bilna_headers):
     created = client.post("/api/documents", headers=bilna_headers, json={})
     assert created.status_code == 201

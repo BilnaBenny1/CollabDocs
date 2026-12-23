@@ -14,6 +14,14 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
+class DemoLoginRequest(BaseModel):
+    role: Literal["owner", "collaborator"]
+
+
+class DemoLoginTicketResponse(BaseModel):
+    ticket: str
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

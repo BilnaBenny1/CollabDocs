@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, LoaderCircle, LockKeyhole, Mail, UserRound, UsersRound } from "lucide-react";
 import Brand from "../components/Brand";
 import { useAuth } from "../context/AuthContext";
-import { getErrorMessage } from "../services/api";
+import api, { getErrorMessage } from "../services/api";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -12,8 +12,23 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(null);
 
   if (user) return <Navigate to="/" replace />;
+
+  const selectDemoAccount = async (role) => {
+    setDemoLoading(role);
+    setError("");
+    try {
+      const { data } = await api.post("/auth/demo-ticket", { role });
+      setEmail(role === "owner" ? "bilna@example.com" : "anjali@example.com");
+      setPassword(data.ticket);
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, "Could not prepare demo sign-in."));
+    } finally {
+      setDemoLoading(null);
+    }
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -49,13 +64,40 @@ export default function LoginPage() {
               <span className="relative block"><LockKeyhole className="absolute left-3 top-3 text-slate-400" size={17} /><input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" className="field w-full pl-10" /></span>
             </label>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <button disabled={busy} className="button-primary mt-2 w-full justify-center py-3">{busy ? "Signing in…" : "Sign in"} {!busy && <ArrowRight size={17} />}</button>
+            <button disabled={busy || demoLoading !== null} className="button-primary mt-2 w-full justify-center py-3">{busy ? "Signing in…" : "Sign in"} {!busy && <ArrowRight size={17} />}</button>
           </form>
           <div className="mt-7 rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Demo accounts</p>
-            <p className="mt-2 text-sm text-slate-700"><strong>Bilna</strong> · bilna@example.com</p>
-            <p className="mt-1 text-sm text-slate-700"><strong>Anjali</strong> · anjali@example.com</p>
-            <p className="mt-2 text-xs text-muted">Use the password configured for your demo account.</p>
+            <p className="text-sm font-semibold text-ink">Explore CollabDocs using our demo accounts.</p>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                disabled={busy || demoLoading !== null}
+                onClick={() => selectDemoAccount("owner")}
+                className="group flex min-h-16 items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50 disabled:cursor-wait disabled:opacity-60"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-brand shadow-sm">
+                  {demoLoading === "owner" ? <LoaderCircle className="animate-spin" size={18} /> : <UserRound size={18} />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink">Try as Demo Owner</span>
+                  <span className="mt-0.5 block text-xs text-muted">Create, edit and share</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={busy || demoLoading !== null}
+                onClick={() => selectDemoAccount("collaborator")}
+                className="group flex min-h-16 items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-3 text-left transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-60"
+              >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-emerald-700 shadow-sm">
+                  {demoLoading === "collaborator" ? <LoaderCircle className="animate-spin" size={18} /> : <UsersRound size={18} />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink">Try as Demo Collaborator</span>
+                  <span className="mt-0.5 block text-xs text-muted">Explore shared documents</span>
+                </span>
+              </button>
+            </div>
           </div>
         </div>
         <p className="text-xs text-slate-400">© 2026 CollabDocs</p>
